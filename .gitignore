@@ -1,0 +1,22 @@
+# Tooling and local configuration
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.env
+.env.*
+
+# Competition data, training/evaluation output, and local checkpoints
+data/raw/*
+!data/raw/.gitkeep
+/images/
+/logs/
+/reports/
+/models/*
+!/models/.gitkeep
+*.pt
+*.pth
+*.safetensors
+/submission.csv

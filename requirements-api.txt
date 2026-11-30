@@ -1,0 +1,12 @@
+-r requirements-torch.txt
+
+albumentations==2.0.8
+fastapi==0.135.1
+numpy==2.2.6
+opencv-python-headless==4.12.0.88
+Pillow==12.3.0
+pydantic==2.12.5
+python-multipart==0.0.34
+PyYAML==6.0.3
+timm==1.0.22
+uvicorn==0.41.0

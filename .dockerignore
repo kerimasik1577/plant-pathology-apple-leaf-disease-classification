@@ -1,0 +1,17 @@
+# Only source and build requirements, never datasets, artifacts or credentials.
+**
+!Dockerfile
+!Dockerfile.api
+!Dockerfile.ui
+!requirements-api.txt
+!requirements-torch.txt
+!requirements-ui.txt
+!api/
+!api/**/*.py
+!app/
+!app/**/*.py
+!config/
+!config/**/*.yaml
+!config/**/*.json
+!src/
+!src/**/*.py

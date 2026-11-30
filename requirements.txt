@@ -1,9 +1,10 @@
-torch
-torchvision
-timm
-albumentations
-opencv-python
-pandas
-scikit-learn
-matplotlib
-tqdm
+-r requirements-api.txt
+-r requirements-ui.txt
+
+# Reproducible training, reports and development checks.
+httpx==0.28.1
+matplotlib==3.10.8
+pytest==8.4.2
+ruff==0.15.6
+scikit-learn==1.7.2
+tqdm==4.67.1
