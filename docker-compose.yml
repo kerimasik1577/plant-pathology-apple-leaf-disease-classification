@@ -1,0 +1,37 @@
+services:
+  api:
+    image: apple-leaf-api:local
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MODEL_ARTIFACT: "${MODEL_ARTIFACT:-/app/models/apple-leaf.pt}"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+
+  ui:
+    image: apple-leaf-ui:local
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy

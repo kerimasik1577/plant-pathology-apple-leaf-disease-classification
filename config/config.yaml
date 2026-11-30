@@ -1,0 +1,46 @@
+schema_version: 1
+dataset:
+  directory: data/raw
+  labeled_csv: train.csv
+  test_csv: test.csv
+  image_dir: images
+  id_column: image_id
+  extension: .jpg
+  class_names: [healthy, multiple_diseases, rust, scab]
+model:
+  architecture: tf_efficientnet_b0.ns_jft_in1k
+  pretrained: true
+image:
+  size: 256
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  max_bytes: 12582912
+  max_pixels: 30000000
+augmentation:
+  flip_probability: 0.5
+  rotate90_probability: 0.5
+  affine_probability: 0.7
+  shift_limit: 0.1
+  scale_limit: 0.15
+  rotate_limit: 45
+  color_probability: 0.5
+  brightness: 0.2
+  contrast: 0.2
+  saturation: 0.2
+  hue: 0.1
+  dropout_probability: 0.3
+  dropout_holes: [1, 2]
+  dropout_height: [0.10, 0.20]
+  dropout_width: [0.10, 0.20]
+training:
+  seed: 42
+  validation_fraction: 0.20
+  epochs: 10
+  batch_size: 16
+  num_workers: 0
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  eta_min: 0.000001
+paths:
+  artifact: models/apple-leaf.pt
+  reports: reports
