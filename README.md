@@ -2,7 +2,7 @@
 
 An end-to-end image classification project for the **Plant Pathology 2020 – FGVC7** challenge. A fine-tuned EfficientNet-B0 maps one apple leaf image to four classes: **healthy**, **multiple diseases**, **rust**, and **scab**. The repository contains the original research notebook, reproducible training and evaluation commands, a FastAPI service, and a Streamlit demo.
 
-[Quickstart](#quickstart) · [Training and data](#training-and-data) · [Model results](#model-results) · [API](#api) · [Project structure](#project-structure)
+[Quickstart](#quickstart) · [Training and data](#training-and-data) · [Demo screenshots](#demo-screenshots) · [Model results](#model-results) · [API](#api) · [Project structure](#project-structure)
 
 > **Research demo:** Softmax scores are not calibrated probabilities of disease. The model assumes an apple leaf and does not detect unrelated inputs or all possible conditions. It is not a substitute for field diagnosis or treatment decisions.
 
@@ -40,6 +40,23 @@ uvicorn api.main:app
 # In a second shell, with the same virtual environment active:
 streamlit run app/streamlit_app.py
 ```
+
+## Demo screenshots
+
+The running Streamlit app sends the uploaded photos to FastAPI, which loads the original EfficientNet-B0 checkpoint. The screenshots show model scores, not confirmed diagnoses or a validation benchmark.
+
+**Single-image prediction and four class scores**
+
+![Streamlit apple-leaf classifier displaying an upload preview, a predicted class, and four model scores](docs/images/streamlit-single.webp)
+
+<details>
+<summary>Batch upload and side-by-side scores</summary>
+
+![Streamlit batch classification showing two uploaded versions of a photo and one score row per file](docs/images/streamlit-batch.webp)
+
+</details>
+
+Demo photo: [Apple leaves.jpg](https://commons.wikimedia.org/wiki/File:Apple_leaves.jpg) by Unuplusunu, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The batch uses the original image and its resized preview to demonstrate the upload flow. No Kaggle photos are included.
 
 ## Training and data
 
