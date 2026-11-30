@@ -2,13 +2,38 @@
 
 An end-to-end image classification project for the **Plant Pathology 2020 – FGVC7** challenge. A fine-tuned EfficientNet-B0 maps one apple leaf image to four classes: **healthy**, **multiple diseases**, **rust**, and **scab**. The repository contains the original research notebook, reproducible training and evaluation commands, a FastAPI service, and a Streamlit demo.
 
-[Quickstart](#quickstart) · [Training and data](#training-and-data) · [Demo screenshots](#demo-screenshots) · [Model results](#model-results) · [API](#api) · [Project structure](#project-structure)
+**[Open the live browser demo](https://kerimasik1577.github.io/plant-pathology-apple-leaf-disease-classification/)** · [Quickstart](#quickstart) · [Training and data](#training-and-data) · [Demo screenshots](#demo-screenshots) · [Model results](#model-results) · [API](#api) · [Project structure](#project-structure)
 
 > **Research demo:** Softmax scores are not calibrated probabilities of disease. The model assumes an apple leaf and does not detect unrelated inputs or all possible conditions. It is not a substitute for field diagnosis or treatment decisions.
 
+## Live browser demo
+
+Choose **Try a sample** or upload up to 10 JPEG or PNG photos, then review the
+top class and the four model scores. The photos stay in your browser. Use a
+recent browser with WebAssembly support; the first prediction downloads the
+model and its runtime.
+
+```mermaid
+flowchart LR
+    A["Original EfficientNet-B0 checkpoint"] --> B["Checksum and ONNX export"]
+    B --> C["PyTorch / WASM score comparison"]
+    C --> D["GitHub Pages"]
+    D --> E["ONNX Runtime Web in the browser"]
+    F["Local leaf photos"] --> E
+    E --> G["Class and four scores"]
+```
+
+GitHub Actions exports the original, unquantized weights and checks numerical
+parity before deployment. The web app follows the Python pipeline's class order,
+256×256 bilinear resize, ImageNet normalization and softmax. Browser decoding and
+rounding can produce small score differences; the deployment checks one real
+sample and also compares raw logits on deterministic tensors. These checks do not
+replace validation-set metrics. GitHub Pages serves the static demo only; the
+FastAPI and Streamlit services are available separately in the local setup.
+
 ## Quickstart
 
-Use Python 3.12 or Docker with the Compose plugin. A checkpoint is required for predictions. Retrain (instructions below) or restore the original notebook checkpoint locally from this repository's Git history. The binary was previously removed from the current branch and is not redistributed in the new tree.
+Use Python 3.12 or Docker with the Compose plugin. A checkpoint is required for predictions. Retrain (instructions below) or restore the original notebook checkpoint locally from this repository's Git history. The original PyTorch binary remains in Git history and is not committed to the current tree.
 
 ```bash
 mkdir -p models
@@ -51,6 +76,12 @@ before loading it, and caches the CPU model. No Kaggle data or credentials
 are needed for inference. The two-service Docker setup remains available for local use.
 
 ## Demo screenshots
+
+### Live browser demo
+
+![Live browser demo showing the sample apple leaves, predicted class, and four model scores](docs/images/pages-live.webp)
+
+### Local Streamlit and FastAPI
 
 The running Streamlit app sends the uploaded photos to FastAPI, which loads the original EfficientNet-B0 checkpoint. The screenshots show model scores, not confirmed diagnoses or a validation benchmark.
 
@@ -137,6 +168,9 @@ src/
   submit.py                          # Local Kaggle-format export
 api/main.py                          # FastAPI upload endpoints
 app/streamlit_app.py                 # Interactive image upload and score display
+hosted/                              # Streamlit entry point and ONNX export tools
+web/                                 # Browser demo, sample image and WASM checks
+.github/workflows/pages.yml           # Verified export and GitHub Pages deployment
 tests/                               # Pipeline and API checks
 Dockerfile.api / Dockerfile.ui       # Slim server and UI images
 docker-compose.yml                   # Local two-service demo
