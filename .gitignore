@@ -20,3 +20,7 @@ data/raw/*
 *.pth
 *.safetensors
 /submission.csv
+
+# Browser build outputs
+/web/node_modules/
+/_site/

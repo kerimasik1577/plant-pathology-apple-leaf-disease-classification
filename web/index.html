@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run an EfficientNet apple leaf classifier directly in your browser.">
+  <title>Apple Leaf Classifier | Kerim Aşık</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header>
+    <a href="https://github.com/kerimasik1577/plant-pathology-apple-leaf-disease-classification">Kerim Aşık / Machine learning</a>
+    <span>FGVC7 · EfficientNet-B0</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Interactive model demo</p>
+      <h1>Apple leaf disease classifier</h1>
+      <p>Upload a photo of an apple leaf to see how the trained model scores four classes: healthy, rust, scab, and multiple diseases.</p>
+    </section>
+    <div class="grid">
+      <section class="panel">
+        <h2>1. Pick photos</h2>
+        <p>JPEG or PNG. Up to 10 photos, 12 MB each.</p>
+        <label for="files">Choose leaf images</label>
+        <input id="files" type="file" accept="image/jpeg,image/png" multiple>
+        <div class="buttons">
+          <button type="button" id="sample">Try a sample</button>
+          <button type="button" id="predict" disabled>Run prediction</button>
+        </div>
+        <p id="status" role="status" aria-live="polite">No images selected.</p>
+      </section>
+      <section class="panel" aria-labelledby="results-title">
+        <h2 id="results-title">2. Model scores</h2>
+        <div id="results"><p>Your results will appear here.</p></div>
+      </section>
+    </div>
+    <footer>
+      <p>Your images stay in this browser. Scores are not a diagnosis.</p>
+      <p>Sample photo: <a href="https://commons.wikimedia.org/wiki/File:Apple_leaves.jpg">Unuplusunu, Wikimedia Commons (CC0)</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>

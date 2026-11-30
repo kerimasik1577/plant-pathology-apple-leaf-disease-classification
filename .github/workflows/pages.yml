@@ -1,0 +1,93 @@
+name: Publish browser demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pages.yml"
+      - "web/**"
+      - "hosted/*"
+      - "config/**"
+      - "src/**"
+      - "requirements*.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-leaf-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      NO_ALBUMENTATIONS_UPDATE: "1"
+      HF_HUB_OFFLINE: "1"
+      CHECKPOINT_SHA256: "47e33f179a965a3ececd25f952c6fd1c067ab9f083685f43280c85cfbab8f896"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            hosted/requirements-export.txt
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install export and web dependencies
+        run: |
+          python -m pip install -r requirements-api.txt -r hosted/requirements-export.txt
+          python -m pip check
+          npm --prefix web ci --ignore-scripts --no-audit
+      - name: Export and verify the original model
+        run: |
+          curl --fail --show-error --silent --location --max-time 90 \
+            https://raw.githubusercontent.com/kerimasik1577/plant-pathology-apple-leaf-disease-classification/49e184e2c1db88dc5d48d426c7921a3878c91b3e/best_plant_model.pth \
+            --output "$RUNNER_TEMP/apple-leaf.pth"
+          python -m hosted.export_onnx --checkpoint "$RUNNER_TEMP/apple-leaf.pth" \
+            --output _site --sha256 "$CHECKPOINT_SHA256"
+          python -m hosted.browser_fixture "$RUNNER_TEMP/apple-leaf.pth" web/sample.jpg "$RUNNER_TEMP/fixture"
+          node web/parity.mjs _site "$RUNNER_TEMP/fixture"
+      - name: Package browser-only site
+        run: |
+          mkdir -p _site/vendor
+          cp web/{index.html,styles.css,app.mjs,preprocess.mjs,sample.jpg} _site/
+          cp web/node_modules/onnxruntime-web/dist/{ort.wasm.min.mjs,ort-wasm-simd-threaded.mjs,ort-wasm-simd-threaded.wasm} _site/vendor/
+          python - <<'PYCODE'
+          from pathlib import Path
+          from shutil import copyfile
+          import onnxruntime
+
+          package = Path(onnxruntime.__file__).parent
+          for name in ("LICENSE", "ThirdPartyNotices.txt"):
+              copyfile(package / name, Path("_site/vendor") / name)
+          PYCODE
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        id: deployment
