@@ -41,6 +41,15 @@ uvicorn api.main:app
 streamlit run app/streamlit_app.py
 ```
 
+### Streamlit Community Cloud
+
+For a one-service hosted demo, select Python 3.12 and the entry point
+`hosted/cloud_demo.py`. It uses the same classifier in the Streamlit process,
+rather than requiring a separate publicly exposed API. It retrieves the
+public historical checkpoint from its pinned Git commit, verifies SHA-256
+before loading it, and caches the CPU model. No Kaggle data or credentials
+are needed for inference. The two-service Docker setup remains available for local use.
+
 ## Demo screenshots
 
 The running Streamlit app sends the uploaded photos to FastAPI, which loads the original EfficientNet-B0 checkpoint. The screenshots show model scores, not confirmed diagnoses or a validation benchmark.

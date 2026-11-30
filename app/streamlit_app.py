@@ -5,7 +5,7 @@ import json
 import os
 import uuid
 import warnings
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -135,7 +135,7 @@ def _uploads(files: Iterable[Any]) -> list[tuple[bytes, str]]:
     return [(file.getvalue(), file.type) for file in files]
 
 
-def main() -> None:
+def main(classifier: Callable[..., dict[str, Any]] = classify) -> None:
     """Render previews and softmax scores without simulating missing predictions."""
     import pandas as pd
     import streamlit as st
@@ -149,9 +149,11 @@ def main() -> None:
     st.caption(
         "Research demo, not a plant-health diagnosis. Scores are uncalibrated model outputs."
     )
+    destination = "the configured model API" if classifier is classify else "the hosted demo"
     st.caption(
-        "Uploads are previewed here and forwarded to the configured model API only when you select Classify. "
-        "Use JPEG or PNG, up to 12 MiB and 30 million pixels per image."
+        f"The classifier runs on {destination} only when you select Classify. "
+        "Use JPEG or PNG, up to 12 MiB and 30 million pixels per image. "
+        "Only upload images you are permitted to share."
     )
     api_url = os.environ.get("API_BASE_URL", "http://127.0.0.1:8000")
     single, batch = st.tabs(["One leaf", "Batch classification"])
@@ -173,7 +175,7 @@ def main() -> None:
         if st.button("Classify image", type="primary", disabled=not valid) and file is not None:
             try:
                 with st.spinner("Classifying…"):
-                    result = classify(api_url, _uploads([file]))
+                    result = classifier(api_url, _uploads([file]))
             except ValueError as error:
                 st.error(str(error))
             else:
@@ -210,7 +212,7 @@ def main() -> None:
         if st.button("Classify batch", type="primary", disabled=not valid_count) and files:
             try:
                 with st.spinner("Classifying…"):
-                    response = classify(api_url, _uploads(files), multiple=True)
+                    response = classifier(api_url, _uploads(files), multiple=True)
             except ValueError as error:
                 st.error(str(error))
             else:
